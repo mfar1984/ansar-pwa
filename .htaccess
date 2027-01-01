@@ -62,7 +62,28 @@
   # [/^\/api\//]` — and its comment records the same reasoning. The guard existed in the client
   # and was forgotten in the server config, which is how the server produced the exact failure
   # the client had already been taught to avoid.
+  #
+  # `/assets/...` MUST NOT be answered with the app shell either, and for the same reason.
+  #
+  # Every build renames its files and a deployment deletes the previous build's. A page still
+  # running the previous build then asks for a chunk that is no longer on disk, so the on-disk
+  # guard above does not apply to it. MEASURED on production after a release:
+  #
+  #   GET /assets/screens/WorkOrders-B7lrN0Ui.js   200  text/html  2648 bytes  (index.html)
+  #
+  # The browser refuses HTML as a module, the import rejects, and the reader has an empty page.
+  # It also POISONS A CACHE: the worker's `ansar-screen-chunks` rule stores any 200, so the HTML
+  # was kept under the chunk's name and served again on the next visit. A 404 is never stored.
+  #
+  # The same host already answers a path this block skips with its own 404 and `no-store`,
+  # measured on /api/zz.js, so the year-long `immutable` rule below does not reach the 404.
+  #
+  # src/lib/self-update.ts is the client half: it reloads the page onto the new build.
+  #
+  # The two conditions and the rule are kept on ADJACENT lines, with nothing between them, so
+  # the chain does not depend on how a host reads a comment inside one.
   RewriteCond %{REQUEST_URI} !^/api(/|$)
+  RewriteCond %{REQUEST_URI} !^/assets/
   RewriteRule ^ index.html [L]
 </IfModule>
 
