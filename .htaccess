@@ -167,3 +167,21 @@ RedirectMatch 404 /\.git
 
 # Static SPA: nothing in this tree is a directory anybody should be able to browse.
 Options -Indexes
+
+# ── cPanel's PHP handler ──────────────────────────────────────────────────────
+# NOT OURS, and kept here byte for byte. cPanel (MultiPHP Manager) appends the block below to
+# this docroot's .htaccess on the server by itself. While the repository did not carry it, the
+# server's copy differed from the committed one and `git pull` refused to overwrite it, which
+# stopped a release: "Your local changes to the following files would be overwritten by merge".
+#
+# Nothing here runs PHP. The block is carried only so the two copies match. If cPanel ever
+# writes a different one (another PHP version), the pull will refuse again: copy the server's
+# block here exactly, including the curly quotes and the blank line above it. It stays LAST in
+# this file, because the end of the file is where cPanel puts it.
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php84” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php84 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
